@@ -34,31 +34,28 @@ Deux comptes gratuits suffisent : Supabase (la base de données) et Vercel (l'h�
 
 ### 1. La base de données (Supabase)
 1. Créez un compte sur [supabase.com](https://supabase.com), puis un projet (version gratuite, région Europe).
-2. Allez dans *Project Settings > Database > Connection string*, choisissez le mode **Transaction pooler** et copiez l'adresse. C'est votre `DATABASE_URL`.
+2. Cliquez sur le bouton *Connect* en haut de votre projet, onglet *Connection String*, choisissez **Transaction pooler** et copiez l'adresse. C'est votre `DATABASE_URL`.
 3. Dans Claude, ajoutez le **connecteur Supabase** au projet JARVIS : c'est par lui que JARVIS lit et écrit vos données. JARVIS peut ensuite préparer la base lui-même.
 
-### 2. Votre mot de passe JARVIS
-Sur votre ordinateur, dans le dossier du projet :
-```bash
-npm install
-npm run auth:hash -- "votre mot de passe"
-```
-La commande affiche une ligne `JARVIS_PASSWORD_HASH=...`. L'application ne garde que cette empreinte, jamais le mot de passe lui-même.
+### 2. L'hébergement (Vercel)
+1. Créez un compte sur [vercel.com](https://vercel.com) avec votre compte GitHub (*Continue with GitHub*, offre *Hobby* gratuite).
+2. *Add New > Project*, choisissez le dépôt `jarvis`, puis *Import*.
+3. Dans *Environment Variables*, ajoutez `DATABASE_URL` (l'adresse copiée à l'étape 1, avec votre mot de passe de base à la place de `[YOUR-PASSWORD]`) et `JARVIS_TIMEZONE` = `Africa/Casablanca`.
+4. Cliquez sur *Deploy*. Vercel vous donne une adresse.
 
-Pour le secret de session, générez une longue chaîne aléatoire : `openssl rand -hex 32`.
+### 3. Votre mot de passe JARVIS (sans rien installer)
+1. Ouvrez `https://<votre-adresse-vercel>/setup`, choisissez votre mot de passe JARVIS (au moins 12 caractères).
+2. La page affiche deux valeurs : `JARVIS_PASSWORD_HASH` et `JARVIS_SESSION_SECRET`. Ajoutez-les dans Vercel (*Settings > Environment Variables*).
+3. *Deployments > ⋯ > Redeploy*. La page `/setup` se désactive, et vous vous connectez avec votre mot de passe.
 
-### 3. Préparer la base
-Copiez `.env.example` en `.env.local`, remplissez les valeurs, puis :
+JARVIS ne garde jamais votre mot de passe, seulement son empreinte. Pour le changer plus tard : supprimez `JARVIS_PASSWORD_HASH` dans Vercel, redéployez et repassez par `/setup`.
+
+### Pour les développeurs : préparer une base à la main
+Copiez `.env.example` en `.env.local`, remplissez les valeurs (`npm run auth:hash -- "mot de passe"` donne l'empreinte), puis :
 ```bash
 npm run db:migrate   # crée les tables et les fonctions utilisées par JARVIS
 npm run db:seed      # ajoute les premiers souvenirs tirés de votre cahier des charges
 ```
-
-### 4. L'hébergement (Vercel)
-1. Créez un compte sur [vercel.com](https://vercel.com) avec votre compte GitHub.
-2. *Add New > Project*, choisissez le dépôt `jarvis`.
-3. Dans *Environment Variables*, ajoutez les mêmes valeurs que dans `.env.local`.
-4. Cliquez sur *Deploy*. Vercel vous donne une adresse : c'est votre tableau de bord, sur ordinateur et sur téléphone (vous pouvez l'ajouter à l'écran d'accueil).
 
 ## Pour lancer JARVIS sur votre ordinateur
 Il faut Node.js 20.9 ou plus récent.

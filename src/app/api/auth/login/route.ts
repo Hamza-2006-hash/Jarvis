@@ -14,7 +14,7 @@ export async function POST(request: Request) {
 
   const stored = process.env.JARVIS_PASSWORD_HASH;
   if (!stored) {
-    return errorResponse("JARVIS n'est pas encore configuré : JARVIS_PASSWORD_HASH manquant.", 503);
+    return errorResponse("JARVIS n'est pas encore configuré : ouvrez la page /setup.", 503);
   }
 
   const ok = await verifyPassword(body.data.password, stored);

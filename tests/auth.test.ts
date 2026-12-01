@@ -27,3 +27,27 @@ describe("session", () => {
     expect(await isValidSessionToken(undefined)).toBe(false);
   });
 });
+
+describe("première configuration", () => {
+  it("calcule une empreinte valide tant que JARVIS n'est pas configuré, puis se désactive", async () => {
+    const { POST } = await import("@/app/api/auth/setup/route");
+    const { verifyPassword } = await import("@/lib/auth/password");
+    const call = (password: string) =>
+      POST(new Request("http://x/api/auth/setup", { method: "POST", body: JSON.stringify({ password }), headers: { "Content-Type": "application/json" } }));
+    const saved = process.env.JARVIS_PASSWORD_HASH;
+    delete process.env.JARVIS_PASSWORD_HASH;
+    try {
+      expect((await call("court")).status).toBe(400);
+      const res = await call("un-mot-de-passe-solide");
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(await verifyPassword("un-mot-de-passe-solide", data.passwordHash)).toBe(true);
+      expect(data.sessionSecret).toHaveLength(64);
+      process.env.JARVIS_PASSWORD_HASH = data.passwordHash;
+      expect((await call("un-mot-de-passe-solide")).status).toBe(403);
+    } finally {
+      if (saved === undefined) delete process.env.JARVIS_PASSWORD_HASH;
+      else process.env.JARVIS_PASSWORD_HASH = saved;
+    }
+  });
+});
