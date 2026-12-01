@@ -1,26 +1,227 @@
 @import "tailwindcss";
 
+/*
+ * Identité visuelle JARVIS : fond noir profond, bleu électrique, cyan lumineux,
+ * panneaux légèrement transparents, lueurs discrètes.
+ * Toutes les couleurs sont définies ici une seule fois.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #020509;
+  --bg-2: #06101b;
+  --panel: rgba(9, 22, 38, 0.55);
+  --panel-strong: rgba(10, 26, 46, 0.82);
+  --line: rgba(86, 196, 255, 0.16);
+  --line-strong: rgba(86, 214, 255, 0.38);
+  --cyan: #46e3ff;
+  --blue: #1d7dff;
+  --text: #dcf4ff;
+  --muted: #7d98b0;
+  --dim: #4b6378;
+  --good: #3ee6a4;
+  --warn: #ffc857;
+  --bad: #ff5d73;
+  --glow: 0 0 24px rgba(70, 227, 255, 0.18);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-cyan: var(--cyan);
+  --color-blue: var(--blue);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space);
+  --font-mono: var(--font-mono-jb);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(29, 125, 255, 0.14), transparent 60%),
+    radial-gradient(900px 600px at 50% 120%, rgba(70, 227, 255, 0.06), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grille holographique très discrète en arrière-plan */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(70, 227, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 227, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  z-index: 0;
+}
+
+::selection {
+  background: rgba(70, 227, 255, 0.3);
+}
+
+/* Panneau translucide standard */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.panel-glow {
+  box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* Petits libellés en capitales, façon interface de cockpit */
+.label {
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.num {
+  font-family: var(--font-mono-jb), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: rgba(70, 227, 255, 0.06);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.btn:hover:not(:disabled) {
+  background: rgba(70, 227, 255, 0.14);
+  box-shadow: var(--glow);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: linear-gradient(135deg, rgba(29, 125, 255, 0.55), rgba(70, 227, 255, 0.35));
+  border-color: rgba(70, 227, 255, 0.6);
+}
+.btn-danger {
+  border-color: rgba(255, 93, 115, 0.5);
+  background: rgba(255, 93, 115, 0.08);
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(2, 8, 15, 0.6);
+  padding: 0.6rem 0.8rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(70, 227, 255, 0.12);
+}
+.input::placeholder {
+  color: var(--dim);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 0.1rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+  max-width: 100%;
+}
+
+/* Texte des réponses de JARVIS */
+.prose-jarvis p + p,
+.prose-jarvis p + ul,
+.prose-jarvis ul + p {
+  margin-top: 0.7rem;
+}
+.prose-jarvis ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+.prose-jarvis strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Animations du noyau */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--cyan);
+  animation: caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
