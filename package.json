@@ -14,7 +14,6 @@
     "auth:hash": "tsx scripts/hash-password.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.15.0",
     "jose": "^6.2.19",
     "next": "16.4.6",
     "postgres": "^3.4.7",

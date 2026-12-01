@@ -18,7 +18,7 @@ const FACTS: { content: string; category: string; project: string | null }[] = [
   { content: "Hamza veut que JARVIS lui parle avec élégance et respect, comme un majordome, en utilisant « mon maître » ou « chef » avec naturel, sans être théâtral ni répétitif.", category: "preference", project: null },
   { content: "Hamza veut des réponses concises quand la situation est simple, et détaillées quand elle est importante.", category: "preference", project: null },
   { content: "Hamza ne veut jamais de chiffres inventés : quand une information manque, JARVIS doit la lui demander.", category: "preference", project: null },
-  { content: "Le budget total accepté pour faire fonctionner JARVIS est d'environ 100 $ par mois.", category: "finance", project: "jarvis" },
+  { content: "Hamza ne veut aucun coût en plus de son forfait Claude Max pour faire fonctionner JARVIS : pas de clé API payante, services en version gratuite.", category: "finance", project: "jarvis" },
   { content: "Au 1er décembre 2026, les comptes professionnels (Gmail pro, Shopify, Meta Business Manager, LLC...) ne sont pas encore tous créés.", category: "business", project: null },
 ];
 

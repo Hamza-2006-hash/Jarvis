@@ -67,28 +67,6 @@ create table decisions (
 create index decisions_project_idx on decisions (project, decided_on desc);
 
 -- ---------------------------------------------------------------------------
--- CONVERSATIONS (mémoire à court terme)
--- ---------------------------------------------------------------------------
-create table conversations (
-  id         uuid primary key default gen_random_uuid(),
-  title      text not null default 'Nouvelle conversation',
-  channel    text not null default 'text' check (channel in ('text', 'voice')),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table messages (
-  id              uuid primary key default gen_random_uuid(),
-  conversation_id uuid not null references conversations(id) on delete cascade,
-  role            text not null check (role in ('user', 'assistant')),
-  content         text not null,
-  -- Détails techniques : outils utilisés, modèle, consommation.
-  meta            jsonb not null default '{}',
-  created_at      timestamptz not null default now()
-);
-create index messages_conversation_idx on messages (conversation_id, created_at);
-
--- ---------------------------------------------------------------------------
 -- TÂCHES
 -- ---------------------------------------------------------------------------
 create table tasks (
@@ -153,19 +131,3 @@ create table connector_state (
   test_mode        boolean not null default false,
   updated_at       timestamptz not null default now()
 );
-
--- ---------------------------------------------------------------------------
--- CONSOMMATION IA (pour respecter le budget mensuel)
--- ---------------------------------------------------------------------------
-create table ai_usage (
-  id                    bigserial primary key,
-  at                    timestamptz not null default now(),
-  model                 text not null,
-  purpose               text not null,
-  input_tokens          integer not null default 0,
-  output_tokens         integer not null default 0,
-  cache_read_tokens     integer not null default 0,
-  cache_write_tokens    integer not null default 0,
-  cost_usd              numeric(12, 6) not null default 0
-);
-create index ai_usage_at_idx on ai_usage (at desc);

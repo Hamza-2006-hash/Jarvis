@@ -3,8 +3,6 @@ import { listConnectorViews, STATUS_LABELS, type ConnectorStatus } from "@/lib/c
 import { CATEGORY_LABELS } from "@/lib/connectors/registry";
 import { listPending } from "@/lib/actions/pending";
 import { recentActions } from "@/lib/audit/log";
-import { budgetStatus } from "@/lib/usage/budget";
-import { MODELS } from "@/lib/ai/models";
 import { ownerTimeZone } from "@/lib/config";
 import { ApprovalList } from "@/components/settings/ApprovalList";
 
@@ -21,13 +19,7 @@ const fmt = (d: Date) =>
 
 export default async function SettingsPage() {
   const tz = ownerTimeZone();
-  const [connectors, pending, actions, budget] = await Promise.all([
-    listConnectorViews(),
-    listPending(),
-    recentActions(40),
-    budgetStatus(tz),
-  ]);
-  const apiKey = Boolean(process.env.ANTHROPIC_API_KEY);
+  const [connectors, pending, actions] = await Promise.all([listConnectorViews(), listPending(), recentActions(40)]);
 
   return (
     <Page wide>
@@ -38,21 +30,16 @@ export default async function SettingsPage() {
         <h2 className="label mb-3">Système</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="panel p-4">
-            <div className="label">Intelligence (API Claude)</div>
-            <div className={`mt-2 text-lg ${apiKey ? "text-good" : "text-warn"}`}>{apiKey ? "Clé configurée" : "Clé manquante"}</div>
-            <div className="mt-1 text-xs text-muted">
-              Core : {MODELS.core} · Agents : {MODELS.agent} · Tâches simples : {MODELS.simple}
-            </div>
+            <div className="label">Cerveau</div>
+            <div className="mt-2 text-lg text-good">Claude (votre forfait)</div>
+            <div className="mt-1 text-xs text-muted">Aucune clé API, aucun coût en plus. Vous parlez à JARVIS dans le projet JARVIS sur Claude.</div>
           </div>
           <div className="panel p-4">
-            <div className="label">Budget IA du mois</div>
-            <div className={`num mt-2 text-lg ${budget.ratio >= 0.8 ? "text-warn" : "text-text"}`}>
-              {budget.spentUsd.toFixed(2)} $ / {budget.budgetUsd} $
+            <div className="label">Accès de Claude à vos données</div>
+            <div className="mt-2 text-lg text-text">Connecteur Supabase</div>
+            <div className="mt-1 text-xs text-muted">
+              Claude lit et écrit la mémoire, les tâches et les rapports par ce connecteur. Chaque écriture est notée au journal.
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/5">
-              <div className="h-full bg-cyan" style={{ width: `${Math.min(100, budget.ratio * 100)}%` }} />
-            </div>
-            <div className="mt-1 text-xs text-muted">JARVIS s&apos;arrête de lui-même si le plafond est atteint.</div>
           </div>
           <div className="panel p-4">
             <div className="label">Fuseau horaire</div>

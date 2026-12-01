@@ -2,11 +2,17 @@
 
 Le système d'exploitation personnel de Hamza : un assistant IA avec une mémoire durable, des tâches, et des connexions à vos services (Shopify, Meta, Gmail...) qui s'activeront plus tard depuis les réglages.
 
+## Comment ça marche (et pourquoi c'est gratuit)
+
+- **Le cerveau de JARVIS, c'est Claude**, compris dans votre forfait Max. Vous lui parlez dans le projet JARVIS sur claude.ai, sur ordinateur ou sur téléphone, à l'écrit ou à la voix.
+- **Cette application est votre tableau de bord** : mémoire, tâches, décisions, rapports, connexions, actions à valider. Elle n'appelle aucune IA et ne coûte rien (Supabase et Vercel en version gratuite).
+- **Claude lit et écrit dans la base** de l'application par le connecteur Supabase, en suivant son mode d'emploi : [docs/JARVIS.md](docs/JARVIS.md).
+
 ## Où en est le projet
 
 | Phase | Contenu | État |
 |---|---|---|
-| 1. Fondations | Connexion par mot de passe, JARVIS Core (chat), mémoire, décisions, tâches, page CONNEXIONS, journal des actions, validation des actions sensibles, budget IA | **Fait** |
+| 1. Fondations | Connexion par mot de passe, tableau de bord, mémoire, décisions, tâches, rapports de JARVIS, page CONNEXIONS, journal des actions, validation des actions sensibles | **Fait** |
 | 2. Multi-agents | Les 9 agents spécialistes | Prévu |
 | 3. Finance | Saisie manuelle et import CSV, séparation perso / pro | Prévu |
 | 4. Tâches et autonomie | Rapports du matin, rappels, routines | Prévu |
@@ -15,50 +21,44 @@ Le système d'exploitation personnel de Hamza : un assistant IA avec une mémoir
 | 7. Finitions | | Prévu |
 
 Ce qui fonctionne aujourd'hui :
-- **HOME** : un résumé (tâches, actions à valider, mémoire, connexions) et une zone pour parler à JARVIS.
-- **JARVIS** : la conversation complète, avec l'historique. JARVIS peut chercher dans sa mémoire, retenir un fait, le corriger, noter une décision, créer et terminer des tâches.
+- **HOME** : un résumé (tâches, actions à valider, mémoire, connexions), le dernier rapport de JARVIS et un bouton pour lui parler.
+- **JARVIS** : tous ses rapports, ses dernières actions, et le lien vers la conversation dans Claude.
 - **MEMORY** : voir, chercher, ajouter, corriger et supprimer ce que JARVIS sait, avec l'historique de chaque modification.
 - **TASKS** : ajouter, prioriser et terminer des tâches.
-- **SETTINGS** : l'état de chaque connexion (aucune n'est active pour l'instant, rien n'est simulé), les actions en attente de validation, le budget IA du mois.
+- **SETTINGS** : l'état de chaque connexion (aucune n'est active pour l'instant, rien n'est simulé), les actions en attente de validation, le journal des actions.
 - Les autres sections (BUSINESS, CÉLYNE, FINANCE, EMAILS, CALENDAR) affichent ce qui est prévu et à quelle phase.
 
-## Mettre JARVIS en ligne (environ 30 minutes)
+## Mettre JARVIS en ligne (environ 30 minutes, gratuit)
 
-Vous aurez besoin de trois comptes gratuits ou presque : Supabase (base de données), Vercel (hébergement) et Anthropic (le cerveau de JARVIS).
+Deux comptes gratuits suffisent : Supabase (la base de données) et Vercel (l'hébergement).
 
-### 1. La base de données (Supabase, gratuit au début)
-1. Créez un compte sur [supabase.com](https://supabase.com), puis un projet (région : Europe).
+### 1. La base de données (Supabase)
+1. Créez un compte sur [supabase.com](https://supabase.com), puis un projet (version gratuite, région Europe).
 2. Allez dans *Project Settings > Database > Connection string*, choisissez le mode **Transaction pooler** et copiez l'adresse. C'est votre `DATABASE_URL`.
+3. Dans Claude, ajoutez le **connecteur Supabase** au projet JARVIS : c'est par lui que JARVIS lit et écrit vos données. JARVIS peut ensuite préparer la base lui-même.
 
-### 2. La clé Anthropic (facturée à l'usage)
-1. Créez un compte sur [console.anthropic.com](https://console.anthropic.com).
-2. Dans *Billing*, ajoutez une carte et **fixez une limite de dépense mensuelle (par exemple 60 $)**. C'est votre garde-fou.
-3. Dans *API Keys*, créez une clé. C'est votre `ANTHROPIC_API_KEY`. Ne la montrez à personne, ne la collez jamais dans une conversation.
-
-Cette clé est différente de votre abonnement Claude : elle est facturée séparément, selon l'usage. JARVIS suit aussi sa propre consommation et s'arrête s'il dépasse le budget fixé dans `JARVIS_MONTHLY_AI_BUDGET_USD`.
-
-### 3. Votre mot de passe JARVIS
+### 2. Votre mot de passe JARVIS
 Sur votre ordinateur, dans le dossier du projet :
 ```bash
 npm install
 npm run auth:hash -- "votre mot de passe"
 ```
-La commande affiche une ligne `JARVIS_PASSWORD_HASH=...`. JARVIS ne garde que cette empreinte, jamais le mot de passe lui-même.
+La commande affiche une ligne `JARVIS_PASSWORD_HASH=...`. L'application ne garde que cette empreinte, jamais le mot de passe lui-même.
 
 Pour le secret de session, générez une longue chaîne aléatoire : `openssl rand -hex 32`.
 
-### 4. Préparer la base
+### 3. Préparer la base
 Copiez `.env.example` en `.env.local`, remplissez les valeurs, puis :
 ```bash
-npm run db:migrate   # crée les tables
+npm run db:migrate   # crée les tables et les fonctions utilisées par JARVIS
 npm run db:seed      # ajoute les premiers souvenirs tirés de votre cahier des charges
 ```
 
-### 5. L'hébergement (Vercel, gratuit)
+### 4. L'hébergement (Vercel)
 1. Créez un compte sur [vercel.com](https://vercel.com) avec votre compte GitHub.
 2. *Add New > Project*, choisissez le dépôt `jarvis`.
 3. Dans *Environment Variables*, ajoutez les mêmes valeurs que dans `.env.local`.
-4. Cliquez sur *Deploy*. Vercel vous donne une adresse : c'est votre JARVIS, accessible depuis l'ordinateur et le téléphone (vous pouvez l'ajouter à l'écran d'accueil).
+4. Cliquez sur *Deploy*. Vercel vous donne une adresse : c'est votre tableau de bord, sur ordinateur et sur téléphone (vous pouvez l'ajouter à l'écran d'accueil).
 
 ## Pour lancer JARVIS sur votre ordinateur
 Il faut Node.js 20.9 ou plus récent.
@@ -78,6 +78,7 @@ Puis ouvrez http://localhost:3000.
 
 ## Sécurité
 - Vos secrets restent dans `.env.local` (jamais envoyé sur GitHub) et dans les réglages de Vercel.
+- L'API publique de Supabase est fermée : seules l'application et Claude (par le connecteur) accèdent aux données.
 - JARVIS ne demande jamais de mot de passe dans la conversation. Les services se connecteront par OAuth ou par un formulaire de clé dédié.
 - Les actions sensibles (envoyer un e-mail, dépenser, toucher aux campagnes, supprimer des données) passent par une validation de votre part, et tout est noté dans le journal des actions.
 - Aucune connexion n'est simulée : un service non connecté est affiché comme tel.

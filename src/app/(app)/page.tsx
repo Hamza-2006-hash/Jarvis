@@ -1,5 +1,5 @@
 import { homeSummary } from "@/lib/home/summary";
-import { ownerName, ownerTimeZone } from "@/lib/config";
+import { chatUrl, ownerName, ownerTimeZone } from "@/lib/config";
 import { HomeConsole } from "@/components/home/HomeConsole";
 import { StatCard } from "@/components/StatCard";
 
@@ -10,11 +10,15 @@ function greeting(name: string): string {
       .find((p) => p.type === "hour")?.value ?? 12,
   );
   const moment = hour < 5 ? "Bonne nuit" : hour < 18 ? "Bonjour" : "Bonsoir";
-  return `${moment}, ${name}. Que puis-je faire pour vous ?`;
+  return `${moment}, ${name}.`;
 }
 
 function time(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", { timeZone: ownerTimeZone(), timeStyle: "short" }).format(new Date(iso));
+}
+
+function dateTime(d: Date) {
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: ownerTimeZone(), dateStyle: "long", timeStyle: "short" }).format(d);
 }
 
 export default async function HomePage() {
@@ -71,7 +75,12 @@ export default async function HomePage() {
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[220px_1fr_220px]">
         <div className="order-2 grid grid-cols-2 gap-3 lg:order-1 lg:grid-cols-1 lg:content-start">{left}</div>
         <div className="order-1 lg:order-2">
-          <HomeConsole greeting={greeting(ownerName())} apiKeyConfigured={s.apiKeyConfigured} />
+          <HomeConsole
+            greeting={greeting(ownerName())}
+            briefing={s.briefing}
+            briefingDate={s.briefing ? dateTime(s.briefing.created_at) : null}
+            chatUrl={chatUrl()}
+          />
         </div>
         <div className="order-3 grid grid-cols-2 gap-3 lg:grid-cols-1 lg:content-start">{right}</div>
       </div>

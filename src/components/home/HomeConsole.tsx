@@ -1,45 +1,54 @@
-"use client";
-
 import Link from "next/link";
-import { CoreOrb, type OrbState } from "../CoreOrb";
-import { Composer } from "../chat/Composer";
-import { MessageList } from "../chat/MessageList";
-import { useJarvisChat } from "../chat/useJarvisChat";
+import { CoreOrb } from "../CoreOrb";
+import { RichText } from "../RichText";
+import { BRIEFING_KIND_LABELS, type Briefing } from "@/lib/briefings/types";
 
-/** Le centre de l'écran d'accueil : le noyau, la dernière réponse et la barre de conversation. */
-export function HomeConsole({ greeting, apiKeyConfigured }: { greeting: string; apiKeyConfigured: boolean }) {
-  const chat = useJarvisChat();
-  const state: OrbState = chat.busy ? (chat.streaming ? "speaking" : "thinking") : "idle";
-  // Sur l'accueil, on garde seulement le dernier échange pour rester sobre.
-  const lastExchange = chat.messages.slice(-2);
-
+/**
+ * Le centre de l'écran d'accueil : le noyau, le dernier rapport de JARVIS
+ * et le bouton pour lui parler (dans Claude, compris dans votre forfait).
+ */
+export function HomeConsole({
+  greeting,
+  briefing,
+  briefingDate,
+  chatUrl,
+}: {
+  greeting: string;
+  briefing: Briefing | null;
+  briefingDate: string | null;
+  chatUrl: string;
+}) {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center">
-      <div className={`transition-all duration-500 ${lastExchange.length ? "scale-75 md:scale-90" : ""}`}>
-        <CoreOrb state={state} size={240} />
+      <div className={`transition-all duration-500 ${briefing ? "scale-75 md:scale-90" : ""}`}>
+        <CoreOrb state="idle" size={240} />
       </div>
+      <p className="mt-2 max-w-md text-center text-muted">{greeting}</p>
 
-      {lastExchange.length === 0 ? (
-        <p className="mt-4 max-w-md text-center text-muted">{greeting}</p>
-      ) : (
-        <div className="mt-2 w-full max-w-2xl">
-          <MessageList messages={lastExchange} busy={chat.busy} streaming={chat.streaming} activity={chat.activity} />
-          {chat.conversationId && !chat.busy && (
-            <Link href={`/jarvis?c=${chat.conversationId}`} className="mt-3 inline-block text-sm text-cyan/80 hover:text-cyan">
-              Ouvrir la conversation complète →
+      <a href={chatUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5">
+        Parler à JARVIS
+      </a>
+
+      <div className="mt-8 w-full max-w-2xl">
+        {briefing ? (
+          <article className="panel p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="label">{BRIEFING_KIND_LABELS[briefing.kind]}</span>
+              {briefingDate && <span className="text-xs text-dim">{briefingDate}</span>}
+            </div>
+            <h2 className="mt-1 font-display text-lg text-text">{briefing.title}</h2>
+            <div className="mt-3 text-sm text-text/90">
+              <RichText text={briefing.body} />
+            </div>
+            <Link href="/jarvis" className="mt-3 inline-block text-sm text-cyan/80 hover:text-cyan">
+              Tous les rapports →
             </Link>
-          )}
-        </div>
-      )}
-
-      {!apiKeyConfigured && (
-        <p className="mt-6 max-w-xl rounded-lg border border-warn/40 bg-warn/10 px-4 py-2 text-center text-sm text-warn">
-          La clé API Anthropic n&apos;est pas encore configurée : JARVIS ne peut pas encore répondre. Voir Settings.
-        </p>
-      )}
-
-      <div className="mt-auto w-full max-w-2xl pt-8">
-        <Composer onSend={chat.send} onStop={chat.stop} busy={chat.busy} />
+          </article>
+        ) : (
+          <p className="panel p-4 text-center text-sm text-muted">
+            Aucun rapport pour l&apos;instant. Les rapports de JARVIS apparaîtront ici dès qu&apos;il en aura écrit un.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -21,3 +21,11 @@ export function nowInWords(now = new Date()): string {
 export function todayIso(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ownerTimeZone() }).format(now);
 }
+
+/**
+ * Où parler à JARVIS : le projet JARVIS dans Claude (forfait Max, aucun coût en plus).
+ * Modifiable avec JARVIS_CHAT_URL (par exemple le lien direct vers votre projet).
+ */
+export function chatUrl(): string {
+  return process.env.JARVIS_CHAT_URL || "https://claude.ai";
+}
