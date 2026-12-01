@@ -8,7 +8,15 @@ import postgres from "postgres";
  */
 declare global {
   var __jarvisSql: postgres.Sql | undefined;
+  var __jarvisSqlLastUse: number | undefined;
 }
+
+/**
+ * Sur Vercel, la fonction est mise en pause entre deux visites. Les connexions ouvertes
+ * avant la pause peuvent être coupées en silence par Supabase : les réutiliser fait
+ * planter ou bloquer la page. Après ce délai sans requête, on repart d'un client neuf.
+ */
+const STALE_AFTER_MS = 15_000;
 
 function createClient(): postgres.Sql {
   const url = process.env.DATABASE_URL;
@@ -19,8 +27,12 @@ function createClient(): postgres.Sql {
   }
   checkDatabaseUrl(url);
   return postgres(url, {
-    max: 5,
-    idle_timeout: 20,
+    max: 3,
+    // Ferme vite les connexions inutilisées, et n'en garde aucune plus de 5 minutes.
+    idle_timeout: 5,
+    max_lifetime: 5 * 60,
+    // Échoue au lieu de rester bloqué si la base ne répond pas.
+    connect_timeout: 10,
     // Supabase (mode « transaction pooler ») ne supporte pas les requêtes préparées.
     prepare: false,
     transform: { undefined: null },
@@ -54,8 +66,16 @@ export function checkDatabaseUrl(url: string): void {
 
 /** Retourne le client SQL partagé (réutilisé entre les rechargements en dev). */
 export function sql(): postgres.Sql {
+  const now = Date.now();
+  const previous = globalThis.__jarvisSql;
+  if (previous && now - (globalThis.__jarvisSqlLastUse ?? now) > STALE_AFTER_MS) {
+    // On laisse aux requêtes éventuellement en cours le temps de finir, puis on ferme.
+    previous.end({ timeout: 30 }).catch(() => {});
+    globalThis.__jarvisSql = undefined;
+  }
   if (!globalThis.__jarvisSql) {
     globalThis.__jarvisSql = createClient();
   }
+  globalThis.__jarvisSqlLastUse = now;
   return globalThis.__jarvisSql;
 }
