@@ -51,3 +51,27 @@ describe("première configuration", () => {
     }
   });
 });
+
+describe("adresse de la base", () => {
+  it("refuse une adresse mal collée sans jamais répéter son contenu", async () => {
+    const { checkDatabaseUrl } = await import("@/lib/db/client");
+    const secret = "motdepasse-secret";
+    const bad = [
+      `Connect to your project\npostgresql://postgres.abc:${secret}@aws-0-eu.pooler.supabase.com:6543/postgres`,
+      `postgresql://postgres.abc:[${secret}]@aws-0-eu.pooler.supabase.com:6543/postgres`,
+      "postgresql://postgres.abc:[YOUR-PASSWORD]@aws-0-eu.pooler.supabase.com:6543/postgres",
+      `https://example.com/${secret}`,
+    ];
+    for (const url of bad) {
+      let message = "";
+      try {
+        checkDatabaseUrl(url);
+      } catch (err) {
+        message = (err as Error).message;
+      }
+      expect(message).toMatch(/DATABASE_URL/);
+      expect(message).not.toContain(secret);
+    }
+    expect(() => checkDatabaseUrl(`postgresql://postgres.abc:${secret}@aws-0-eu.pooler.supabase.com:6543/postgres`)).not.toThrow();
+  });
+});
