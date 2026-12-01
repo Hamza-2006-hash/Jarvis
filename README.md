@@ -2,10 +2,11 @@
 
 Le système d'exploitation personnel de Hamza : un assistant IA avec une mémoire durable, des tâches, et des connexions à vos services (Shopify, Meta, Gmail...) qui s'activeront plus tard depuis les réglages.
 
-## Comment ça marche (et pourquoi c'est gratuit)
+## Comment ça marche
 
 - **Le cerveau de JARVIS, c'est Claude**, compris dans votre forfait Max. Vous lui parlez dans le projet JARVIS sur claude.ai, sur ordinateur ou sur téléphone, à l'écrit ou à la voix.
-- **Cette application est votre tableau de bord** : mémoire, tâches, décisions, rapports, connexions, actions à valider. Elle n'appelle aucune IA et ne coûte rien (Supabase et Vercel en version gratuite).
+- **Cette application est votre tableau de bord** : mémoire, tâches, décisions, rapports, connexions, actions à valider (Supabase et Vercel en version gratuite).
+- **Parler à JARVIS à la voix dans l'application** (page JARVIS) : le micro et la voix sont ceux du navigateur (gratuits). Le cerveau est Claude Haiku 5.5 par l'API, payé à l'usage (quelques dollars par mois), avec deux sécurités : un plafond dans l'application (`JARVIS_MONTHLY_BUDGET_USD`, 10 $ par défaut) et la limite de dépense de la console Anthropic. Il peut chercher et retenir des faits, et gérer vos tâches. Il ne peut rien envoyer ni payer.
 - **Claude lit et écrit dans la base** de l'application par le connecteur Supabase, en suivant son mode d'emploi : [docs/JARVIS.md](docs/JARVIS.md).
 
 ## Où en est le projet
@@ -16,13 +17,13 @@ Le système d'exploitation personnel de Hamza : un assistant IA avec une mémoir
 | 2. Multi-agents | Les 9 agents spécialistes | Prévu |
 | 3. Finance | Saisie manuelle et import CSV, séparation perso / pro | Prévu |
 | 4. Tâches et autonomie | Rapports du matin, rappels, routines | Prévu |
-| 5. Voix | Parler à JARVIS | Prévu |
+| 5. Voix | Parler à JARVIS à la voix dans l'application | **Fait** (mot d'éveil « Jarvis » sans toucher l'écran : pas possible sur iPhone) |
 | 6. Connecteurs | Shopify, Meta Ads, Gmail, Agenda... en mode test | Prévu |
 | 7. Finitions | | Prévu |
 
 Ce qui fonctionne aujourd'hui :
 - **HOME** : un résumé (tâches, actions à valider, mémoire, connexions), le dernier rapport de JARVIS et un bouton pour lui parler.
-- **JARVIS** : tous ses rapports, ses dernières actions, et le lien vers la conversation dans Claude.
+- **JARVIS** : lui parler à la voix (ou à l'écrit), ses rapports et ses dernières actions.
 - **MEMORY** : voir, chercher, ajouter, corriger et supprimer ce que JARVIS sait, avec l'historique de chaque modification.
 - **TASKS** : ajouter, prioriser et terminer des tâches.
 - **SETTINGS** : l'état de chaque connexion (aucune n'est active pour l'instant, rien n'est simulé), les actions en attente de validation, le journal des actions.

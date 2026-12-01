@@ -2,7 +2,8 @@ import { Page, PageHeader } from "@/components/PageHeader";
 import { RichText } from "@/components/RichText";
 import { listBriefings, BRIEFING_KIND_LABELS } from "@/lib/briefings/repo";
 import { recentActions } from "@/lib/audit/log";
-import { chatUrl, ownerTimeZone } from "@/lib/config";
+import { chatUrl, ownerName, ownerTimeZone } from "@/lib/config";
+import { VoiceChat } from "@/components/voice/VoiceChat";
 
 const fmt = (d: Date) =>
   new Intl.DateTimeFormat("fr-FR", { timeZone: ownerTimeZone(), dateStyle: "long", timeStyle: "short" }).format(d);
@@ -15,16 +16,16 @@ export default async function JarvisPage() {
     <Page wide>
       <PageHeader eyebrow="Jarvis" title="JARVIS" />
 
-      <section className="panel panel-glow mb-8 p-5">
-        <h2 className="font-display text-lg text-text">Parler à JARVIS</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Le cerveau de JARVIS, c&apos;est Claude, compris dans votre forfait : aucun coût en plus. Vous lui parlez dans le projet
-          JARVIS sur Claude (ordinateur ou application mobile, à l&apos;écrit ou à la voix). Il lit et met à jour la mémoire, les
-          tâches et les décisions que vous voyez ici, et il y dépose ses rapports.
+      <section className="panel panel-glow mb-8 p-5 md:p-8">
+        <VoiceChat greeting={`À votre écoute, ${ownerName()}.`} />
+        <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-dim">
+          JARVIS entend et parle avec le micro et la voix de votre navigateur (gratuit). Son cerveau est Claude Haiku, payé à
+          l&apos;usage avec un plafond mensuel. Il peut lire et retenir des faits, et gérer vos tâches.{" "}
+          <a href={chatUrl()} target="_blank" rel="noopener noreferrer" className="text-cyan/80 hover:text-cyan">
+            Pour les gros travaux, parlez-lui dans Claude
+          </a>
+          .
         </p>
-        <a href={chatUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4 inline-flex">
-          Ouvrir JARVIS dans Claude
-        </a>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">

@@ -5,18 +5,16 @@ import { BRIEFING_KIND_LABELS, type Briefing } from "@/lib/briefings/types";
 
 /**
  * Le centre de l'écran d'accueil : le noyau, le dernier rapport de JARVIS
- * et le bouton pour lui parler (dans Claude, compris dans votre forfait).
+ * et le bouton pour lui parler (à la voix, dans l'application).
  */
 export function HomeConsole({
   greeting,
   briefing,
   briefingDate,
-  chatUrl,
 }: {
   greeting: string;
   briefing: Briefing | null;
   briefingDate: string | null;
-  chatUrl: string;
 }) {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center">
@@ -25,9 +23,9 @@ export function HomeConsole({
       </div>
       <p className="mt-2 max-w-md text-center text-muted">{greeting}</p>
 
-      <a href={chatUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-5">
+      <Link href="/jarvis" className="btn btn-primary mt-5">
         Parler à JARVIS
-      </a>
+      </Link>
 
       <div className="mt-8 w-full max-w-2xl">
         {briefing ? (

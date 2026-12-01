@@ -1,5 +1,5 @@
 import { homeSummary } from "@/lib/home/summary";
-import { chatUrl, ownerName, ownerTimeZone } from "@/lib/config";
+import { ownerName, ownerTimeZone } from "@/lib/config";
 import { HomeConsole } from "@/components/home/HomeConsole";
 import { StatCard } from "@/components/StatCard";
 
@@ -79,7 +79,6 @@ export default async function HomePage() {
             greeting={greeting(ownerName())}
             briefing={s.briefing}
             briefingDate={s.briefing ? dateTime(s.briefing.created_at) : null}
-            chatUrl={chatUrl()}
           />
         </div>
         <div className="order-3 grid grid-cols-2 gap-3 lg:grid-cols-1 lg:content-start">{right}</div>
